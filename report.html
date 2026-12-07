@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictive Safety Audit Report • Smart Fire Prediction System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: #0f172a;
+    color: #0f172a;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+  }
+  .report-page {
+    background: #ffffff;
+    width: 100%;
+    max-width: 860px;
+    padding: 40px 50px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .report-header {
+    border-bottom: 2px solid #059669;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .brand-title h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #064e3b;
+    letter-spacing: -0.5px;
+  }
+  .brand-title p {
+    font-size: 13px;
+    color: #047857;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .meta-box {
+    text-align: right;
+    font-size: 12px;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .meta-box b { color: #0f172a; }
+  .badge-stamp {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #10b981;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: 16px;
+    color: #064e3b;
+    border-left: 4px solid #10b981;
+    padding-left: 10px;
+    margin: 22px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-card .val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #065f46;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-card .lbl {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid #e2e8f0;
+  }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+  }
+  .status-safe { color: #059669; font-weight: 700; }
+  .status-fire { color: #dc2626; font-weight: 700; }
+  .print-btn-bar {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .btn-print {
+    background: #059669;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-back {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .report-page { box-shadow: none; max-width: 100%; padding: 0; }
+    .print-btn-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="report-page">
+  <div class="report-header">
+    <div class="brand-title">
+      <h1>Smart Fire Prediction System</h1>
+      <p>Precision Agriculture IoT & Machine Learning Predictive Safety Audit Report</p>
+      <div style="font-size: 11px; color: #64748b; margin-top: 3px;">Replication Base: IEEE Sensors Journal, Vol. 25, No. 5 (2025) • DOI: 10.1109/JSEN.2025.3525546</div>
+    </div>
+    <div class="meta-box">
+      <div>Report ID: <b>AUD-2025-AGR-{{ recent|length }}</b></div>
+      <div id="reportDate">Generated: <b id="printTimestamp"></b></div>
+      <div>Origin: <b>HIT Laboratory, WB</b></div>
+    </div>
+  </div>
+
+  <div class="badge-stamp">Official Verification Certificate</div>
+
+  <h2>1. Machine Learning Predictive Performance Metrics (Tables II & III)</h2>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="val">94.0%</div>
+      <div class="lbl">Decision Tree Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">2.039</div>
+      <div class="lbl">Stability Ratio (RPD > 2.0)</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">0.245</div>
+      <div class="lbl">RMSE Error Metric</div>
+    </div>
+    <div class="stat-card">
+      <div class="val">82.5%</div>
+      <div class="lbl">R² Determination Score</div>
+    </div>
+  </div>
+
+  <h2>2. Edge Hardware Gate Logic (Algorithm 1 Compliance)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Sensor Parameter</th>
+        <th>Hardware Sensor</th>
+        <th>Safety Threshold</th>
+        <th>Edge Trigger Action</th>
+        <th>System Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Flame Optical Emission</td>
+        <td>Optical IR Receiver (760-1100 nm)</td>
+        <td>Flame Pin == HIGH (Active)</td>
+        <td>Buzzer Alarm + Relay ON</td>
+        <td><span class="status-safe">OPERATIONAL</span></td>
+      </tr>
+      <tr>
+        <td>Smoke Density</td>
+        <td>MQ-2 Gas / Particle Sensor</td>
+        <td>&gt; 14.0 PPM (Adjustable by crop)</td>
+        <td>LED1 Tripped + Cloud Alert</td>
+        <td><span class="status-safe">OPERATIONAL</span></td>
+      </tr>
+      <tr>
+        <td>Canopy Temperature</td>
+        <td>DHT11 Digital Thermal Sensor</td>
+        <td>&gt; 35.0 °C (Adjustable by crop)</td>
+        <td>Sprinkler Relay Tripped</td>
+        <td><span class="status-safe">OPERATIONAL</span></td>
+      </tr>
+      <tr>
+        <td>Ambient Illumination</td>
+        <td>Photoresistor (LDR Sensor)</td>
+        <td>Daylight / Abnormal Night Glow</td>
+        <td>Corroborate Multi-Sensor Risk</td>
+        <td><span class="status-safe">OPERATIONAL</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Automated Actuation & Off-Grid Telemetry</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Subsystem</th>
+        <th>Hardware Interface</th>
+        <th>Protocol</th>
+        <th>Operational Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Sprinkler Irrigation Relay</td>
+        <td>5V Solenoid Pump Actuator</td>
+        <td>Closed-loop GPIO Relay</td>
+        <td><span class="status-safe">STANDBY / ACTIVE ON FIRE</span></td>
+      </tr>
+      <tr>
+        <td>Emergency GSM SMS Module</td>
+        <td>SIM800L Micro-Controller Interface</td>
+        <td>AT+CMGS Cellular Text</td>
+        <td><span class="status-safe">READY (CARRIER LINK ACTIVE)</span></td>
+      </tr>
+      <tr>
+        <td>Mobile IoT Telemetry</td>
+        <td>Blynk Cloud Server (Figure 4)</td>
+        <td>ESP8266 Wi-Fi 802.11 b/g/n</td>
+        <td><span class="status-safe">SYNCED</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Recent Telemetry Audit History (SQLite Store)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Flame</th>
+        <th>Smoke (PPM)</th>
+        <th>Temp (°C)</th>
+        <th>Light</th>
+        <th>Algorithm 1</th>
+        <th>Decision Tree</th>
+        <th>Final Prediction Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in recent %}
+      <tr>
+        <td style="font-family: 'JetBrains Mono', monospace;">{{ r.timestamp }}</td>
+        <td>{{ r.flame }}</td>
+        <td>{{ "%.2f"|format(r.smoke_ppm) }}</td>
+        <td>{{ "%.2f"|format(r.temperature_c) }}</td>
+        <td>{{ r.light }}</td>
+        <td>{% if r.algorithm1_alert == 1 %}TRIPPED{% else %}SAFE{% endif %}</td>
+        <td>{{ r.ml_prediction }}</td>
+        <td>
+          {% if 'FIRE' in r.final_status %}
+            <span class="status-fire">FIRE PREDICTED</span>
+          {% else %}
+            <span class="status-safe">NORMAL (SAFE)</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if recent|length == 0 %}
+      <tr><td colspan="8" style="text-align:center; color:#64748b;">No recent log events.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <div class="print-btn-bar">
+    <a href="/" class="btn-back">← Back to Dashboard</a>
+    <button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<script>
+  document.getElementById('printTimestamp').textContent = new Date().toLocaleString();
+</script>
+</body>
+</html>

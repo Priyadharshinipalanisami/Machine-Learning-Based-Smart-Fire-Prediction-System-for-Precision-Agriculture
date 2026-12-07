@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>AgriGuard AI - Smart Agriculture & Fire Monitoring System</title>
+
+<!-- Modern Fonts (Multilingual: English, Tamil, Hindi, Clean Numbers) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@1,600&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Chart.js for Live Telemetry & Donut Distribution -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root {
+    --bg-base: #03140d;
+    --card-bg: rgba(6, 26, 18, 0.88);
+    --card-inner: rgba(4, 18, 12, 0.94);
+    --card-border: rgba(16, 185, 129, 0.22);
+    --card-border-glow: rgba(0, 230, 118, 0.45);
+    
+    --text-main: #f0fdf4;
+    --text-muted: #86efac;
+    --text-faint: #4ade80;
+    --text-sub: #94a3b8;
+    
+    --neon-green: #00e676;
+    --neon-emerald: #10b981;
+    --neon-cyan: #00f2fe;
+    --neon-blue: #38bdf8;
+    --neon-temp: #ff6b35;
+    --neon-gold: #facc15;
+    --neon-red: #ff3366;
+    
+    --accent-grad: linear-gradient(135deg, #059669 0%, #00e676 100%);
+    --danger-grad: linear-gradient(135deg, #e11d48 0%, #ff3366 100%);
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-serif: 'Playfair Display', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-base);
+    background-image: 
+      radial-gradient(circle at 15% 15%, rgba(0, 230, 118, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+      linear-gradient(180deg, rgba(3, 20, 13, 0.86) 0%, rgba(2, 14, 9, 0.96) 100%),
+      url('/static/images/agri_ai_bg.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Main Application Container with Sidebar and Content Deck */
+  .app-container {
+    max-width: 1540px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 1200px) {
+    .app-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------------- SIDEBAR NAVIGATION ---------------- */
+  .sidebar {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 94vh;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+    position: sticky;
+    top: 16px;
+  }
+
+  .brand-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+  }
+  .brand-logo-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 0 25px rgba(0, 230, 118, 0.45);
+    position: relative;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+  }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #86efac 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover {
+    background: rgba(16, 185, 129, 0.12);
+    color: #ffffff;
+    border-color: rgba(16, 185, 129, 0.3);
+    transform: translateX(4px);
+  }
+  .nav-item.active {
+    background: var(--neon-green);
+    color: #032014;
+    font-weight: 800;
+    box-shadow: 0 4px 22px rgba(0, 230, 118, 0.45);
+    border-color: #86efac;
+  }
+  .nav-icon {
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sidebar Bottom Sprout Card */
+  .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    border-top: 1px solid rgba(16, 185, 129, 0.15);
+  }
+  .seedling-wrap {
+    width: 100%;
+    height: 120px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  }
+  .seedling-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .seedling-wrap:hover img {
+    transform: scale(1.05);
+  }
+  .sidebar-motto {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.35;
+    color: #86efac;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+
+  /* ---------------- MAIN CONTENT WRAPPER ---------------- */
+  .main-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------------- TOP HEADER ---------------- */
+  .top-header {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 16px 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .header-title-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-leaf-icon {
+    width: 52px;
+    height: 52px;
+    background: radial-gradient(circle, #10b981 20%, #059669 80%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 22px rgba(0, 230, 118, 0.5);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    flex-shrink: 0;
+  }
+  .header-texts h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .header-texts p {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 3px;
+  }
+
+  .header-right-deck {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .tractor-banner-badge {
+    height: 54px;
+    width: 140px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  .tractor-banner-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .datetime-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+  .datetime-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+  }
+  .datetime-item span.icon {
+    font-size: 13px;
+    color: var(--neon-green);
+  }
+
+  .lang-select-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--card-border);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 12px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-select-box:hover {
+    border-color: var(--neon-green);
+  }
+  .lang-select-box option {
+    background: #061a12;
+    color: #ffffff;
+  }
+
+  .user-avatar-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border: 2px solid #86efac;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(0, 230, 118, 0.35);
+  }
+
+  /* Sub-header Status Badges Row */
+  .sub-header-pills {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(16, 185, 129, 0.12);
+    padding-top: 12px;
+  }
+  .pill-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .pill-badge.online {
+    background: rgba(0, 230, 118, 0.12);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: beaconPulse 1.5s infinite;
+  }
+  @keyframes beaconPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+  .pill-badge.status-safe {
+    background: rgba(0, 230, 118, 0.14);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+  }
+  .pill-badge.status-fire {
+    background: rgba(255, 51, 102, 0.2);
+    border-color: var(--neon-red);
+    color: #ff85a1;
+    box-shadow: 0 0 16px rgba(255, 51, 102, 0.4);
+    animation: firePulse 1s infinite alternate;
+  }
+  @keyframes firePulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.02); box-shadow: 0 0 25px rgba(255, 51, 102, 0.6); }
+  }
+
+  /* ---------------- CARD GRIDS ---------------- */
+  .cards-grid-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1.35fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 1200px) {
+    .cards-grid-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card:hover {
+    border-color: var(--card-border-glow);
+  }
+
+  .card-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.12);
+    padding-bottom: 12px;
+  }
+  .card-top-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+  }
+  .card-top-title span.icon {
+    font-size: 18px;
+    color: var(--neon-green);
+  }
+  .card-top-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------------- CARD 1: 4 ARC GAUGES ---------------- */
+  .gauges-quad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+    justify-items: center;
+    padding: 6px 0;
+  }
+  .arc-gauge-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 140px;
+  }
+  .arc-svg-wrap {
+    width: 130px;
+    height: 110px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .arc-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .arc-center-content {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .arc-center-icon {
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .arc-center-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .arc-center-unit {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .arc-bottom-label {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ---------------- CARD 2: CROP FIRE SIMULATOR ---------------- */
+  .sim-status-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 12px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .sim-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--neon-green);
+  }
+  .sim-recheck-btn {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--neon-green);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .sim-recheck-btn:hover {
+    background: var(--neon-green);
+    color: #032014;
+    box-shadow: 0 0 15px rgba(0, 230, 118, 0.5);
+  }
+  .sim-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .selectors-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .selector-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .selector-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .selector-select {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+  }
+  .selector-select option {
+    background: #061a12;
+    color: #ffffff;
+  }
+
+  /* 4 Real-Time Control Sensor Tiles */
+  .control-tiles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sensor-control-tile {
+    background: var(--card-inner);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .sensor-control-tile:hover {
+    border-color: rgba(0, 230, 118, 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+  .tile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tile-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tile-icon-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--neon-green);
+  }
+  .tile-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .tile-value-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--neon-cyan);
+    background: rgba(0, 242, 254, 0.12);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+  }
+  .tile-value-badge.temp-val {
+    color: var(--neon-temp);
+    background: rgba(255, 107, 53, 0.12);
+    border-color: rgba(255, 107, 53, 0.3);
+  }
+
+  .tile-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tile-range-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    cursor: pointer;
+  }
+  .tile-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--neon-green);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--neon-green);
+  }
+  .tile-range-slider.temp-slider::-webkit-slider-thumb {
+    background: var(--neon-temp);
+    box-shadow: 0 0 10px var(--neon-temp);
+  }
+  .tile-num-input {
+    width: 62px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-radius: 6px;
+    text-align: right;
+    outline: none;
+  }
+  .tile-num-input:focus {
+    border-color: var(--neon-green);
+  }
+
+  /* Custom Toggle Switch */
+  .switch-label {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+  .switch-label input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    transition: .3s;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .slider-toggle:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+  }
+  input:checked + .slider-toggle {
+    background-color: var(--neon-green);
+    box-shadow: 0 0 12px var(--neon-green);
+  }
+  input:checked + .slider-toggle:before {
+    transform: translateX(20px);
+    background-color: #032014;
+  }
+  .switch-flame input:checked + .slider-toggle {
+    background-color: var(--neon-red);
+    box-shadow: 0 0 15px var(--neon-red);
+  }
+
+  /* Presets Bar */
+  .presets-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .preset-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .preset-chip:hover {
+    background: rgba(0, 230, 118, 0.15);
+    border-color: var(--neon-green);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  /* ---------------- CARD 3: PREDICTION RESULT ---------------- */
+  .card-result {
+    border: 1.5px solid var(--neon-green);
+    box-shadow: 0 0 35px rgba(0, 230, 118, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .card-result.hazard-mode {
+    border-color: var(--neon-red);
+    box-shadow: 0 0 45px rgba(255, 51, 102, 0.4);
+  }
+
+  .result-hero-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .result-glowing-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 230, 118, 0.25) 0%, rgba(6, 26, 18, 0.8) 70%);
+    border: 2px solid var(--neon-green);
+    box-shadow: 0 0 30px rgba(0, 230, 118, 0.5), inset 0 0 15px rgba(0, 230, 118, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    transition: all 0.4s ease;
+  }
+  .card-result.hazard-mode .result-glowing-circle {
+    background: radial-gradient(circle, rgba(255, 51, 102, 0.3) 0%, rgba(30, 6, 12, 0.8) 70%);
+    border-color: var(--neon-red);
+    box-shadow: 0 0 40px rgba(255, 51, 102, 0.7), inset 0 0 20px rgba(255, 51, 102, 0.4);
+    animation: strobeAlert 0.8s infinite alternate;
+  }
+  @keyframes strobeAlert {
+    0% { transform: scale(1); filter: brightness(1); }
+    100% { transform: scale(1.08); filter: brightness(1.3); }
+  }
+
+  .result-main-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--neon-green);
+    letter-spacing: -0.5px;
+  }
+  .card-result.hazard-mode .result-main-title {
+    color: #ff85a1;
+  }
+  .result-confidence-pill {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+
+  .rec-action-panel {
+    background: var(--card-inner);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-action-head {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .rec-action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.35;
+  }
+  .rec-action-item span.chk {
+    color: var(--neon-green);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .dispatch-buttons-deck {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .btn-dispatch {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-dispatch.whatsapp {
+    background: #25D366;
+    color: #042014;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.35);
+  }
+  .btn-dispatch.whatsapp:hover {
+    background: #1eb956;
+    transform: translateY(-1px);
+  }
+  .btn-dispatch.sms {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid var(--neon-blue);
+    color: #ffffff;
+  }
+  .btn-dispatch.sms:hover {
+    background: var(--neon-blue);
+    color: #032014;
+  }
+
+  /* ---------------- ROW 2: TRENDS, DONUT, KEY INSIGHTS ---------------- */
+  .chart-canvas-wrap {
+    height: 180px;
+    width: 100%;
+    position: relative;
+  }
+
+  .donut-content-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+  }
+  .donut-canvas-box {
+    width: 150px;
+    height: 150px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .donut-center-badge {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-center-badge h4 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--neon-green);
+    font-family: var(--font-mono);
+  }
+  .donut-center-badge p {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .donut-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .legend-label-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-main);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Key Insights Card */
+  .insights-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f5f9;
+    line-height: 1.35;
+  }
+  .insight-item span.chk-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(0, 230, 118, 0.18);
+    color: var(--neon-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .insights-footer-banner {
+    height: 64px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    margin-top: 6px;
+  }
+  .insights-footer-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.9);
+  }
+
+  /* ---------------- TELEMETRY LOG TABLE (SQLITE) ---------------- */
+  .history-section-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .history-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-table-action {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .btn-table-action:hover {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: var(--neon-green);
+  }
+
+  .table-scroll-wrap {
+    overflow-x: auto;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    border-radius: 12px;
+  }
+  .telemetry-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+  }
+  .telemetry-table th {
+    background: #031c12;
+    color: var(--neon-green);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .telemetry-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #f1f5f9;
+    font-family: var(--font-mono);
+  }
+  .telemetry-table tr:hover {
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .status-badge-cell {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .status-badge-cell.safe {
+    background: rgba(0, 230, 118, 0.15);
+    color: var(--neon-green);
+    border: 1px solid rgba(0, 230, 118, 0.3);
+  }
+  .status-badge-cell.danger {
+    background: rgba(255, 51, 102, 0.18);
+    color: #ff85a1;
+    border: 1px solid var(--neon-red);
+  }
+
+  /* ---------------- FOOTER ---------------- */
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ---------------- FLOATING AI CHATBOT ---------------- */
+  .chat-widget-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: linear-gradient(135deg, #059669 0%, #00e676 100%);
+    color: #032014;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0, 230, 118, 0.5);
+    border: 1.5px solid #86efac;
+    z-index: 999;
+    transition: all 0.25s ease;
+  }
+  .chat-widget-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 12px 35px rgba(0, 230, 118, 0.65);
+  }
+
+  .chat-window {
+    position: fixed;
+    bottom: 84px;
+    right: 24px;
+    width: 360px;
+    max-height: 520px;
+    background: #041a12;
+    border: 1.5px solid var(--neon-green);
+    border-radius: 20px;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7);
+    display: none;
+    flex-direction: column;
+    z-index: 1000;
+    overflow: hidden;
+  }
+  .chat-window.open { display: flex; }
+  .chat-header {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+  }
+  .chat-body {
+    padding: 14px;
+    overflow-y: auto;
+    max-height: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chat-bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 85%;
+  }
+  .chat-bubble.bot {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #f1f5f9;
+    align-self: flex-start;
+  }
+  .chat-bubble.user {
+    background: var(--neon-green);
+    color: #032014;
+    font-weight: 600;
+    align-self: flex-end;
+  }
+  .chat-quick-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .quick-pill {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--neon-green);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .chat-footer {
+    display: flex;
+    padding: 10px;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    border-top: 1px solid rgba(16, 185, 129, 0.15);
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 12px;
+    outline: none;
+  }
+  .chat-send-btn {
+    background: var(--neon-green);
+    border: none;
+    color: #032014;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Clearer dashboard layout and controls */
+  .top-header,
+  .sidebar,
+  .glass-card,
+  .history-section-card {
+    background: rgba(4, 22, 15, 0.96);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  .glass-card,
+  .history-section-card,
+  .top-header,
+  .sidebar {
+    border-color: rgba(134, 239, 172, 0.2);
+  }
+  .sim-status-banner {
+    padding: 12px 14px;
+  }
+  .sim-recheck-btn {
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--accent-grad);
+    border-color: #86efac;
+    color: #032014;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .sim-recheck-btn:hover {
+    background: #00e676;
+    color: #032014;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #86efac;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 1200px) {
+    .sidebar {
+      min-height: auto;
+      position: static;
+      padding: 16px;
+    }
+    .sidebar-bottom {
+      display: none;
+    }
+    .brand-header {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding-bottom: 12px;
+    }
+    .nav-menu {
+      flex-direction: row;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .nav-item {
+      flex: 1 1 140px;
+      justify-content: center;
+      padding: 10px 12px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: 10px;
+    }
+    .top-header,
+    .glass-card,
+    .history-section-card {
+      padding: 16px;
+      border-radius: 16px;
+    }
+    .header-texts h1 {
+      font-size: 20px;
+    }
+    .tractor-banner-badge,
+    .user-avatar-btn {
+      display: none;
+    }
+    .selectors-row,
+    .control-tiles-grid {
+      grid-template-columns: 1fr;
+    }
+    .sim-status-banner {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .sim-recheck-btn {
+      justify-content: center;
+    }
+    .sim-action-buttons {
+      justify-content: center;
+    }
+    .sim-action-buttons > button {
+      flex: 1;
+      justify-content: center;
+    }
+    .history-actions {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  
+  <!-- ==================== LEFT NAVIGATION SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-header">
+        <div class="brand-logo-icon">
+          <span>🌱</span>
+        </div>
+        <div>
+          <div class="brand-name">AgriGuard AI</div>
+          <div class="brand-sub" data-i18n="brandSub">Smart Farming • Better Tomorrow</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" onclick="activateNav(this, 'dashboard')">
+          <span class="nav-icon">🏠</span>
+          <span data-i18n="navDashboard">Dashboard</span>
+        </a>
+        <a class="nav-item" onclick="activateNav(this, 'simulator')">
+          <span class="nav-icon">🌱</span>
+          <span data-i18n="navCrop">Crop Prediction</span>
+        </a>
+        <a class="nav-item" onclick="activateNav(this, 'trends')">
+          <span class="nav-icon">📊</span>
+          <span data-i18n="navAnalytics">Field Analytics</span>
+        </a>
+        <a class="nav-item" onclick="activateNav(this, 'history')">
+          <span class="nav-icon">🕒</span>
+          <span data-i18n="navHistory">History</span>
+        </a>
+        <a class="nav-item" onclick="activateNav(this, 'settings')">
+          <span class="nav-icon">⚙️</span>
+          <span data-i18n="navSettings">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Sprout Graphic & Motto -->
+    <div class="sidebar-bottom">
+      <div class="seedling-wrap">
+        <img src="/static/images/seedling_sprout.jpg" alt="Seedling Sprout">
+      </div>
+      <div class="sidebar-motto">
+        Smart Farming<br>for a Sustainable<br>Future
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <main class="main-wrapper">
+
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="header-main-row">
+        
+        <!-- Left Title Block -->
+        <div class="header-title-block">
+          <div class="header-leaf-icon">🌿</div>
+          <div class="header-texts">
+            <h1 id="txtHeaderTitle">Smart Agriculture Monitoring System</h1>
+            <p id="txtHeaderSub">Real-Time Crop & Field Health Monitoring Using Machine Learning</p>
+          </div>
+        </div>
+
+        <!-- Right Header Items -->
+        <div class="header-right-deck">
+          <div class="tractor-banner-badge" title="Precision Agricultural Field Node" data-i18n-title="fieldNodeTitle">
+            <img src="/static/images/tractor_banner.jpg" alt="Tractor in Field" data-i18n-alt="tractorAlt">
+          </div>
+
+          <div class="datetime-card">
+            <div class="datetime-item">
+              <span class="icon">📅</span>
+              <span id="liveDateStr">Nov 23, 2026</span>
+            </div>
+            <div class="datetime-item">
+              <span class="icon">🕒</span>
+              <span id="liveTimeStr">10:18:35 PM</span>
+            </div>
+          </div>
+
+          <!-- Language Selector -->
+          <select class="lang-select-box" id="langSelect" onchange="setLanguage(this.value)">
+            <option value="en" selected>🌐 English</option>
+            <option value="ta">🌾 தமிழ் (Tamil)</option>
+            <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+          </select>
+
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn-table-action" type="submit">Sign out ({{ authenticated_username }})</button>
+          </form>
+
+          <div class="user-avatar-btn" title="Field Safety Supervisor" data-i18n-title="supervisorTitle">
+            <span>👤</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sub-header Status Pills Row -->
+      <div class="sub-header-pills">
+        <div class="pill-badge online">
+          <span class="pulse-dot"></span>
+          <span id="lblSystemOnline">System Online</span>
+        </div>
+        <div class="pill-badge">
+          <span>📂</span>
+          <span data-i18n="datasetBadge">Dataset : Crop Yield & Fire Data</span>
+        </div>
+        <div class="pill-badge">
+          <span>🌲</span>
+          <span data-i18n="modelBadge">Model : Decision Tree (F1: 89.0%, RPD: 2.039)</span>
+        </div>
+        <div class="pill-badge status-safe" id="headerFieldStatusBadge">
+          <span id="headerFieldStatusDot">✔</span>
+          <span id="headerFieldStatusText">Field Status : Healthy</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== ROW 1: 3 CARDS ==================== -->
+    <div class="cards-grid-row" id="sectionDashboard">
+      
+      <!-- CARD 1: Field Sensor Readings (4 Arc Gauges) -->
+      <section class="glass-card" id="cardSensors">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon">🌱</span>
+            <span id="lblSensorReadings">Field Sensor Readings</span>
+          </div>
+        </div>
+
+        <div class="gauges-quad-grid">
+          
+          <!-- Gauge 1: Temperature -->
+          <div class="arc-gauge-box">
+            <div class="arc-svg-wrap">
+              <svg class="arc-svg" viewBox="0 0 140 120">
+                <defs>
+                  <linearGradient id="tempGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff6b35" />
+                    <stop offset="100%" stop-color="#ff3366" />
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="65" stroke-linecap="round" transform="rotate(138 70 70)" />
+                <circle id="arcTempPath" cx="70" cy="70" r="48" fill="none" stroke="url(#tempGrad)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="135" stroke-linecap="round" transform="rotate(138 70 70)" style="transition: stroke-dashoffset 0.5s ease;" />
+              </svg>
+              <div class="arc-center-content">
+                <span class="arc-center-icon">🌡️</span>
+                <span class="arc-center-val" id="blynkTempVal">31.0<span class="arc-center-unit">°C</span></span>
+              </div>
+            </div>
+            <div class="arc-bottom-label" id="lblGaugeTemp" data-i18n="gaugeTemperature">Temperature</div>
+          </div>
+
+          <!-- Gauge 2: Smoke (MQ-2 PPM) -->
+          <div class="arc-gauge-box">
+            <div class="arc-svg-wrap">
+              <svg class="arc-svg" viewBox="0 0 140 120">
+                <defs>
+                  <linearGradient id="smokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00f2fe" />
+                    <stop offset="100%" stop-color="#38bdf8" />
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="65" stroke-linecap="round" transform="rotate(138 70 70)" />
+                <circle id="arcSmokePath" cx="70" cy="70" r="48" fill="none" stroke="url(#smokeGrad)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="145" stroke-linecap="round" transform="rotate(138 70 70)" style="transition: stroke-dashoffset 0.5s ease;" />
+              </svg>
+              <div class="arc-center-content">
+                <span class="arc-center-icon">💨</span>
+                <span class="arc-center-val" id="blynkSmokeVal">12.5<span class="arc-center-unit">ppm</span></span>
+              </div>
+            </div>
+            <div class="arc-bottom-label" id="lblGaugeSmoke" data-i18n="gaugeSmoke">Smoke PPM</div>
+          </div>
+
+          <!-- Gauge 3: Flame IR Sensor -->
+          <div class="arc-gauge-box">
+            <div class="arc-svg-wrap">
+              <svg class="arc-svg" viewBox="0 0 140 120">
+                <defs>
+                  <linearGradient id="flameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00e676" />
+                    <stop offset="100%" stop-color="#10b981" />
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="65" stroke-linecap="round" transform="rotate(138 70 70)" />
+                <circle id="arcFlamePath" cx="70" cy="70" r="48" fill="none" stroke="url(#flameGrad)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="180" stroke-linecap="round" transform="rotate(138 70 70)" style="transition: all 0.5s ease;" />
+              </svg>
+              <div class="arc-center-content">
+                <span class="arc-center-icon">🔥</span>
+                <span class="arc-center-val" id="blynkFlameVal" style="font-size: 13px;">0 (Safe)</span>
+              </div>
+            </div>
+            <div class="arc-bottom-label" id="lblGaugeFlame" data-i18n="gaugeFlame">Flame Sensor</div>
+          </div>
+
+          <!-- Gauge 4: Light Intensity (LDR) -->
+          <div class="arc-gauge-box">
+            <div class="arc-svg-wrap">
+              <svg class="arc-svg" viewBox="0 0 140 120">
+                <defs>
+                  <linearGradient id="lightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#facc15" />
+                    <stop offset="100%" stop-color="#f59e0b" />
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="65" stroke-linecap="round" transform="rotate(138 70 70)" />
+                <circle id="arcLightPath" cx="70" cy="70" r="48" fill="none" stroke="url(#lightGrad)" stroke-width="10" stroke-dasharray="226" stroke-dashoffset="160" stroke-linecap="round" transform="rotate(138 70 70)" style="transition: all 0.5s ease;" />
+              </svg>
+              <div class="arc-center-content">
+                <span class="arc-center-icon">☀️</span>
+                <span class="arc-center-val" id="blynkLightVal" style="font-size: 13px;">0 (Normal)</span>
+              </div>
+            </div>
+            <div class="arc-bottom-label" id="lblGaugeLight" data-i18n="gaugeLight">Light Intensity</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CARD 2: Crop Health & Fire Simulator (Real-Time Control) -->
+      <section class="glass-card" id="cardSimulator">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon">📊</span>
+            <span id="lblSimulatorTitle">Crop Health Simulator</span>
+          </div>
+          <div class="card-top-sub" data-i18n="sensorControl">4 Sensors • Real-Time Control</div>
+        </div>
+
+        <!-- Simulator Status and Prediction Controls -->
+        <div class="sim-status-banner">
+          <div class="sim-status-pill" id="simStatusPill">
+            <span id="simStatusIcon">✔</span>
+            <span id="simStatusText">Crop Health : Healthy</span>
+          </div>
+          <div class="sim-action-buttons">
+            <button class="sim-recheck-btn" id="btnPredict" type="button" onclick="predictNow()" aria-label="Run fire prediction">
+              <span>🔍</span>
+              <span id="lblPredict">Predict Now</span>
+            </button>
+            <button class="preset-chip" type="button" data-i18n="resetSensors" aria-label="Reset sensor inputs to normal values" onclick="resetSensors()">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Selectors Row (Crop Type & Soil / Sector Type) -->
+        <div class="selectors-row">
+          <div class="selector-box">
+            <label class="selector-label" data-i18n="cropType">Crop Type</label>
+            <select class="selector-select" id="cropSelect">
+              <option value="rice" selected data-i18n="cropRice">🌾 Rice (Paddy)</option>
+              <option value="wheat" data-i18n="cropWheat">🌾 Wheat</option>
+              <option value="maize" data-i18n="cropMaize">🌽 Maize</option>
+              <option value="sugarcane" data-i18n="cropSugarcane">🎋 Sugarcane</option>
+            </select>
+          </div>
+          <div class="selector-box">
+            <label class="selector-label" data-i18n="fieldSector">Field Sector / Soil</label>
+            <select class="selector-select" id="sectorSelect">
+              <option value="zoneA" selected data-i18n="zoneA">Zone A (Loam Soil)</option>
+              <option value="zoneB" data-i18n="zoneB">Zone B (Clay Soil)</option>
+              <option value="zoneC" data-i18n="zoneC">Zone C (Sandy Loam)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4 Real-Time Control Sensor Tiles -->
+        <div class="control-tiles-grid">
+          
+          <!-- Tile 1: Flame Sensor -->
+          <div class="sensor-control-tile">
+            <div class="tile-head">
+              <div class="tile-title-group">
+                <div class="tile-icon-box">🔥</div>
+                <div class="tile-label" data-i18n="flameSensor">Flame Sensor</div>
+              </div>
+              <label class="switch-label switch-flame">
+                <input type="checkbox" id="switchFlame" onchange="updateArcGaugesPreview()">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div style="font-size: 11px; color: var(--text-faint);" id="badgeFlame">0 (Safe / No Flame)</div>
+          </div>
+
+          <!-- Tile 2: Smoke Concentration -->
+          <div class="sensor-control-tile">
+            <div class="tile-head">
+              <div class="tile-title-group">
+                <div class="tile-icon-box">💨</div>
+                <div class="tile-label" data-i18n="smokeSensor">Smoke (MQ-2)</div>
+              </div>
+              <div class="tile-value-badge" id="badgeSmokeVal">12.5 ppm</div>
+            </div>
+            <div class="tile-slider-row">
+              <input type="range" class="tile-range-slider" id="rangeSmoke" min="10.0" max="25.0" step="0.1" value="12.5" oninput="syncSmokeFromRange(this.value)">
+              <input type="number" class="tile-num-input" id="numSmoke" min="10.0" max="25.0" step="0.1" value="12.5" oninput="syncSmokeFromNum(this.value)">
+            </div>
+          </div>
+
+          <!-- Tile 3: Temperature -->
+          <div class="sensor-control-tile">
+            <div class="tile-head">
+              <div class="tile-title-group">
+                <div class="tile-icon-box" style="color: var(--neon-temp);">🌡️</div>
+                <div class="tile-label" data-i18n="temperatureSensor">Temperature</div>
+              </div>
+              <div class="tile-value-badge temp-val" id="badgeTempVal">31.0 °C</div>
+            </div>
+            <div class="tile-slider-row">
+              <input type="range" class="tile-range-slider temp-slider" id="rangeTemp" min="20.0" max="55.0" step="0.1" value="31.0" oninput="syncTempFromRange(this.value)">
+              <input type="number" class="tile-num-input" id="numTemp" min="20.0" max="55.0" step="0.1" value="31.0" oninput="syncTempFromNum(this.value)">
+            </div>
+          </div>
+
+          <!-- Tile 4: Light Intensity -->
+          <div class="sensor-control-tile">
+            <div class="tile-head">
+              <div class="tile-title-group">
+                <div class="tile-icon-box" style="color: var(--neon-gold);">☀️</div>
+                <div class="tile-label" data-i18n="lightSensor">Light (LDR)</div>
+              </div>
+              <label class="switch-label">
+                <input type="checkbox" id="switchLight" onchange="updateArcGaugesPreview()">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+            <div style="font-size: 11px; color: var(--text-faint);" id="badgeLight">0 (Normal Daylight)</div>
+          </div>
+
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="presets-bar">
+          <button class="preset-chip" type="button" data-i18n="presetNormal" onclick="applyPreset(0, 12.5, 31.0, 0)">🌿 Normal Field</button>
+          <button class="preset-chip" type="button" data-i18n="presetSmoke" onclick="applyPreset(0, 16.5, 32.0, 0)">💨 Smoke Anomaly</button>
+          <button class="preset-chip" type="button" data-i18n="presetHeat" onclick="applyPreset(0, 13.0, 42.0, 1)">🌡️ Canopy Heatwave</button>
+          <button class="preset-chip" type="button" data-i18n="presetFire" onclick="applyPreset(1, 18.0, 44.5, 1)">🔥 Active Fire</button>
+        </div>
+      </section>
+
+      <!-- CARD 3: Prediction Result -->
+      <section class="glass-card card-result" id="cardPredictionResult">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon">🧠</span>
+            <span id="lblPredResult">Prediction Result</span>
+          </div>
+          <button class="btn-table-action" id="btnAlertSound" type="button" data-i18n="muteAlertSound" aria-pressed="true" onclick="toggleAlertSound()">🔊 Mute alert sound</button>
+        </div>
+
+        <!-- Radiant Center Icon & Status -->
+        <div class="result-hero-box">
+          <div class="result-glowing-circle" id="resultIconWrap">
+            <span id="resultIcon">🌱</span>
+          </div>
+          <div>
+            <div class="result-main-title" id="resultTitle">Healthy Crop</div>
+            <div class="result-confidence-pill" id="resultConfidence"><span id="lblConfidence">Confidence</span>: <span id="resultConfidenceValue">95.7</span>%</div>
+          </div>
+        </div>
+
+        <!-- Recommended Action Box -->
+        <div class="rec-action-panel">
+          <div class="rec-action-head" data-i18n="recommendedAction">Recommended Action:</div>
+          <div class="rec-action-item">
+            <span class="chk" id="recActionChk1">✔</span>
+            <span id="recAction1">Continue regular crop monitoring</span>
+          </div>
+          <div class="rec-action-item">
+            <span class="chk" id="recActionChk2">✔</span>
+            <span id="recAction2">Sprinklers in standby mode</span>
+          </div>
+        </div>
+
+        <!-- Emergency Cellular Dispatch Buttons -->
+        <div class="dispatch-buttons-deck">
+          <a class="btn-dispatch whatsapp" id="linkWhatsApp" target="_blank" href="https://api.whatsapp.com/send?phone=919750149508&text=AgriGuard%20Status:%20Field%20Safe">
+            <span>💬</span>
+            <span data-i18n="whatsappAlert">WhatsApp Alert</span>
+          </a>
+          <a class="btn-dispatch sms" id="linkSms" href="sms:+919750149508?body=AgriGuard%20Status:%20Field%20Safe">
+            <span>📱</span>
+            <span data-i18n="mobileSms">Mobile SMS</span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== ROW 2: 3 CARDS ==================== -->
+    <div class="cards-grid-row" id="sectionAnalytics">
+      
+      <!-- CARD 4: Field Trends (Live Telemetry Stream) -->
+      <section class="glass-card" id="cardTrends">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon">📅</span>
+            <span data-i18n="fieldTrends">Field Trends (Real-Time Stream)</span>
+          </div>
+          <button class="btn-table-action" id="btnStreamToggle" onclick="toggleTelemetryStream()">
+            <span>▶</span>
+            <span id="lblStreamText" data-i18n="stream">Stream</span>
+          </button>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="chartTrends"></canvas>
+        </div>
+      </section>
+
+      <!-- CARD 5: Crop & Risk Distribution (Donut Chart) -->
+      <section class="glass-card" id="cardDistribution">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon">🌱</span>
+            <span data-i18n="cropRiskDistribution">Crop & Risk Distribution</span>
+          </div>
+        </div>
+
+        <div class="donut-content-deck">
+          <div class="donut-canvas-box">
+            <canvas id="chartDonut"></canvas>
+            <div class="donut-center-badge">
+              <h4 id="donutCenterVal">89%</h4>
+              <p data-i18n="safeIndex">Safe Index</p>
+            </div>
+          </div>
+
+          <div class="donut-legend-list">
+            <div class="legend-item">
+              <div class="legend-label-group">
+                <span class="legend-dot" style="background: #00e676;"></span>
+                <span data-i18n="cropNameRice">Rice</span>
+              </div>
+              <span style="color: #00e676;">60%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-label-group">
+                <span class="legend-dot" style="background: #facc15;"></span>
+                <span data-i18n="cropNameWheat">Wheat</span>
+              </div>
+              <span style="color: #facc15;">25%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-label-group">
+                <span class="legend-dot" style="background: #00f2fe;"></span>
+                <span data-i18n="cropNameMaize">Maize</span>
+              </div>
+              <span style="color: #00f2fe;">15%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 6: Key Insights -->
+      <section class="glass-card" id="cardInsights">
+        <div class="card-topbar">
+          <div class="card-top-title">
+            <span class="icon" style="color: var(--neon-gold);">💡</span>
+            <span data-i18n="keyInsights">Key Insights</span>
+          </div>
+        </div>
+
+        <div class="insights-list">
+          <div class="insight-item">
+            <span class="chk-circle">✔</span>
+            <span data-i18n="insightTemperature">Field conditions are within safe thermal thresholds (&lt; 35.0°C).</span>
+          </div>
+          <div class="insight-item">
+            <span class="chk-circle">✔</span>
+            <span data-i18n="insightSmoke">Smoke concentration is in optimal clean air range (&lt; 14.0 PPM).</span>
+          </div>
+          <div class="insight-item">
+            <span class="chk-circle">✔</span>
+            <span data-i18n="insightFlame">No open flame or combustion radiation detected.</span>
+          </div>
+        </div>
+
+        <!-- Landscape footer banner -->
+        <div class="insights-footer-banner">
+          <img src="/static/images/farm_footer_banner.jpg" alt="Agricultural Farm Landscape" data-i18n-alt="farmLandscapeAlt">
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== TELEMETRY LOG (SQLITE STORE) ==================== -->
+    <section class="history-section-card" id="sectionHistory">
+      <div class="card-topbar">
+        <div class="card-top-title">
+          <span class="icon">🕒</span>
+          <span id="lblTelemetryHeader">Field Telemetry Predictive Data Log (SQLite Store)</span>
+        </div>
+        <div class="history-actions">
+          <button class="btn-table-action" onclick="window.location.href='/api/export'">
+            <span>📥</span>
+            <span data-i18n="exportCsv">Export CSV</span>
+          </button>
+          <button class="btn-table-action" onclick="clearTelemetryHistory()">
+            <span>🗑️</span>
+            <span data-i18n="clearLog">Clear Log</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="telemetry-table" id="telemetryTable">
+          <thead>
+            <tr>
+              <th id="thTimestamp">Timestamp (Local Time)</th>
+              <th id="thFlame">Flame</th>
+              <th id="thSmoke">Smoke (PPM)</th>
+              <th id="thTemp">Temperature (°C)</th>
+              <th id="thLight">Light</th>
+              <th id="thAlgo1">Algorithm 1</th>
+              <th id="thDt">Decision Tree</th>
+              <th id="thStatus">Prediction Status</th>
+            </tr>
+          </thead>
+          <tbody id="telemetryTableBody">
+            {% for row in history %}
+            <tr>
+              <td>{{ row['timestamp'] }}</td>
+              <td>{{ row['flame'] }}</td>
+              <td>{{ "%.2f"|format(row['smoke']) }}</td>
+              <td>{{ "%.1f"|format(row['temperature']) }}</td>
+              <td>{{ row['light'] }}</td>
+              <td data-algo-alert="{{ row['algo1_rule'] }}">{{ row['algo1_rule'] }}</td>
+              <td data-prediction="{{ row['dt_prediction'] }}">{{ row['dt_prediction'] }}</td>
+              <td>
+                {% if 'FIRE' in row['status']|upper %}
+                <span class="status-badge-cell danger" data-status-key="fireAlert">FIRE ALERT</span>
+                {% else %}
+                <span class="status-badge-cell safe" data-status-key="normalStatus">Normal</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-left">
+        <span>🌱</span>
+        <span data-i18n="footerBrand">AgriGuard AI | Smart Agriculture. Smarter Decisions.</span>
+      </div>
+      <div class="footer-right">
+        <span class="pulse-dot"></span>
+        <span style="color: var(--neon-green); font-weight: 700;" data-i18n="systemsOperational">All Systems Operational</span>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<!-- ==================== FLOATING AI FIRE PREDICTOR CHATBOT ==================== -->
+<div class="chat-widget-btn" onclick="toggleChatWindow()">
+  <span class="pulse-dot"></span>
+  <span id="lblChatBtn">💬 AI Fire Predictor</span>
+</div>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 20px;">🤖</span>
+      <strong id="chatHeaderTitle" data-i18n="chatTitle">Smart Fire Prediction AI</strong>
+    </div>
+    <span style="cursor: pointer; font-size: 18px;" onclick="toggleChatWindow()">✕</span>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-bubble bot" id="chatWelcomeBox" data-i18n="chatWelcome">
+      Hello! I am your AI Precision Farm & Fire Safety Assistant. You can ask me about field health, smoke thresholds, or emergency steps in English, தமிழ், or हिन्दी.
+    </div>
+    <div class="chat-quick-pills" id="chatQuickPromptsWrap">
+      <button class="quick-pill" data-i18n="chatPromptSafe" onclick="sendQuickPrompt('Is my field safe right now?')">Is field safe?</button>
+      <button class="quick-pill" data-i18n="chatPromptLimits" onclick="sendQuickPrompt('What are fire safety limits?')">Safety limits?</button>
+      <button class="quick-pill" data-i18n="chatPromptEmergency" onclick="sendQuickPrompt('Emergency fire steps')">Emergency steps</button>
+    </div>
+  </div>
+  <div class="chat-footer">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Ask in English, Tamil, or Hindi..." data-i18n-placeholder="chatPlaceholder" onkeydown="handleChatKey(event)">
+    <button class="chat-send-btn" data-i18n="chatSend" onclick="sendChatMessage()">Send</button>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT LOGIC ==================== -->
+<script>
+let currentLanguage = 'en';
+let chartTrendsInstance = null;
+let chartDonutInstance = null;
+let streamInterval = null;
+let isStreaming = false;
+let alertAudioContext = null;
+let alertOscillator = null;
+let alertGain = null;
+let alertToneInterval = null;
+let alertAudioReady = Promise.resolve();
+let alertSoundMuted = false;
+let isFireAlertActive = false;
+
+// Multilingual Dictionary
+const i18n = {
+  en: {
+    headerTitle: "Smart Agriculture Monitoring System",
+    headerSub: "Real-Time Crop & Field Health Monitoring Using Machine Learning",
+    brandSub: "Smart Farming • Better Tomorrow",
+    navDashboard: "Dashboard",
+    navCrop: "Crop Prediction",
+    navAnalytics: "Field Analytics",
+    navHistory: "History",
+    navSettings: "Settings",
+    fieldNodeTitle: "Precision Agricultural Field Node",
+    tractorAlt: "Tractor in Field",
+    supervisorTitle: "Field Safety Supervisor",
+    systemOnline: "System Online",
+    datasetBadge: "Dataset : Crop Yield & Fire Data",
+    modelBadge: "Model : Decision Tree (F1: 89.0%, RPD: 2.039)",
+    statusHealthy: "Field Status : Healthy",
+    statusFireAlert: "Field Status : Fire Alert!",
+    sensorReadings: "Field Sensor Readings",
+    gaugeTemperature: "Temperature",
+    gaugeSmoke: "Smoke PPM",
+    gaugeFlame: "Flame Sensor",
+    gaugeLight: "Light Intensity",
+    flameSafe: "0 (Safe)",
+    flameActive: "1 (Flame)",
+    lightNormal: "0 (Normal)",
+    lightGlow: "1 (Glow)",
+    flameSafeDetail: "0 (Safe / No Flame)",
+    flameActiveDetail: "1 (Active Flame!)",
+    lightNormalDetail: "0 (Normal Daylight)",
+    lightGlowDetail: "1 (Bright / Combustion Glow)",
+    simTitle: "Crop Health Simulator",
+    sensorControl: "4 Sensors • Real-Time Control",
+    cropType: "Crop Type",
+    cropRice: "🌾 Rice (Paddy)",
+    cropWheat: "🌾 Wheat",
+    cropMaize: "🌽 Maize",
+    cropSugarcane: "🎋 Sugarcane",
+    fieldSector: "Field Sector / Soil",
+    zoneA: "Zone A (Loam Soil)",
+    zoneB: "Zone B (Clay Soil)",
+    zoneC: "Zone C (Sandy Loam)",
+    flameSensor: "Flame Sensor",
+    smokeSensor: "Smoke (MQ-2)",
+    temperatureSensor: "Temperature",
+    lightSensor: "Light (LDR)",
+    presetNormal: "🌿 Normal Field",
+    presetSmoke: "💨 Smoke Anomaly",
+    presetHeat: "🌡️ Canopy Heatwave",
+    presetFire: "🔥 Active Fire",
+    resetSensors: "↺ Reset",
+    enableAlertSound: "🔇 Enable alert sound",
+    muteAlertSound: "🔊 Mute alert sound",
+    fireVoiceMessage: "Warning. A fire hazard is predicted in the field. Move people away from the area and follow fire safety procedures.",
+    predict: "Predict Now",
+    predResult: "Prediction Result",
+    confidence: "Confidence",
+    cropHealthy: "Healthy Crop",
+    cropFireHazard: "Fire Hazard Alert!",
+    recSafe1: "Continue regular crop monitoring",
+    recSafe2: "Sprinklers in standby mode",
+    recDanger1: "EVACUATE field workers immediately upwind",
+    recDanger2: "Automated water mist sprinklers ACTIVATED",
+    recommendedAction: "Recommended Action:",
+    whatsappAlert: "WhatsApp Alert",
+    mobileSms: "Mobile SMS",
+    fieldTrends: "Field Trends (Real-Time Stream)",
+    stream: "Stream",
+    pauseStream: "Pause Stream",
+    temperatureLabel: "Temperature (°C)",
+    smokeLabel: "Smoke (PPM)",
+    cropRiskDistribution: "Crop & Risk Distribution",
+    safeIndex: "Safe Index",
+    cropNameRice: "Rice",
+    cropNameWheat: "Wheat",
+    cropNameMaize: "Maize",
+    keyInsights: "Key Insights",
+    insightTemperature: "Field conditions are within safe thermal thresholds (< 35.0°C).",
+    insightSmoke: "Smoke concentration is in optimal clean air range (< 14.0 PPM).",
+    insightFlame: "No open flame or combustion radiation detected.",
+    farmLandscapeAlt: "Agricultural Farm Landscape",
+    telemetryHeader: "Field Telemetry Predictive Data Log (SQLite Store)",
+    exportCsv: "Export CSV",
+    clearLog: "Clear Log",
+    confirmClear: "Are you sure you want to clear the telemetry history log?",
+    logCleared: "Log cleared.",
+    fireAlert: "FIRE ALERT",
+    normalStatus: "Normal",
+    firePrediction: "Fire",
+    noFirePrediction: "No Fire",
+    algoTripped: "TRIPPED",
+    algoSafe: "SAFE",
+    footerBrand: "AgriGuard AI | Smart Agriculture. Smarter Decisions.",
+    systemsOperational: "All Systems Operational",
+    chatTitle: "Smart Fire Prediction AI",
+    chatWelcome: "Hello! I am your AI Precision Farm & Fire Safety Assistant. You can ask me about field health, smoke thresholds, or emergency steps in English, தமிழ், or हिन्दी.",
+    chatAnalyzing: "Analyzing live telemetry...",
+    chatPromptSafe: "Is field safe?",
+    chatPromptLimits: "Safety limits?",
+    chatPromptEmergency: "Emergency steps",
+    chatPlaceholder: "Ask in English, Tamil, or Hindi...",
+    chatFallback: "Sorry, I couldn't reach the assistant. Please try again.",
+    chatSend: "Send",
+    chatBtn: "💬 AI Fire Predictor",
+    thTimestamp: "Timestamp (Local Time)",
+    thFlame: "Flame",
+    thSmoke: "Smoke (PPM)",
+    thTemp: "Temperature (°C)",
+    thLight: "Light",
+    thAlgo1: "Algorithm 1",
+    thDt: "Decision Tree",
+    thStatus: "Prediction Status"
+  },
+  ta: {
+    headerTitle: "ஸ்மார்ட் விவசாய கண்காணிப்பு அமைப்பு",
+    headerSub: "இயந்திர கற்றல் வழியில் நிகழ்நேர பயிர் மற்றும் வயல் ஆரோக்கியம்",
+    brandSub: "சிறந்த விவசாயம் • சிறந்த எதிர்காலம்",
+    navDashboard: "முகப்புப் பலகை",
+    navCrop: "பயிர் கணிப்பு",
+    navAnalytics: "வயல் பகுப்பாய்வு",
+    navHistory: "வரலாறு",
+    navSettings: "அமைப்புகள்",
+    fieldNodeTitle: "துல்லிய விவசாய வயல் முனையம்",
+    tractorAlt: "வயலில் டிராக்டர்",
+    supervisorTitle: "வயல் பாதுகாப்பு மேற்பார்வையாளர்",
+    systemOnline: "கணினி இயங்குகிறது",
+    datasetBadge: "தரவுத்தொகுப்பு : பயிர் விளைச்சல் மற்றும் தீத் தரவு",
+    modelBadge: "மாதிரி : முடிவு மரம் (F1: 89.0%, RPD: 2.039)",
+    statusHealthy: "வயல் நிலை : பாதுகாப்பானது",
+    statusFireAlert: "வயல் நிலை : தீ எச்சரிக்கை!",
+    sensorReadings: "சென்சார் அளவீடுகள்",
+    gaugeTemperature: "வெப்பநிலை",
+    gaugeSmoke: "புகை PPM",
+    gaugeFlame: "தீச்சுடர் சென்சார்",
+    gaugeLight: "ஒளி தீவிரம்",
+    flameSafe: "0 (பாதுகாப்பு)",
+    flameActive: "1 (தீச்சுடர்)",
+    lightNormal: "0 (இயல்பு)",
+    lightGlow: "1 (ஒளி)",
+    flameSafeDetail: "0 (தீச்சுடர் இல்லை)",
+    flameActiveDetail: "1 (தீச்சுடர் செயலில்!)",
+    lightNormalDetail: "0 (இயல்பான பகல்)",
+    lightGlowDetail: "1 (அதிக ஒளி / எரிதல்)",
+    simTitle: "பயிர் ஆரோக்கிய சிமுலேட்டர்",
+    sensorControl: "4 சென்சார்கள் • நிகழ்நேரக் கட்டுப்பாடு",
+    cropType: "பயிர் வகை",
+    cropRice: "🌾 நெல்",
+    cropWheat: "🌾 கோதுமை",
+    cropMaize: "🌽 மக்காச்சோளம்",
+    cropSugarcane: "🎋 கரும்பு",
+    fieldSector: "வயல் பகுதி / மண்",
+    zoneA: "பகுதி A (வண்டல் மண்)",
+    zoneB: "பகுதி B (களிமண்)",
+    zoneC: "பகுதி C (மணல் கலந்த வண்டல் மண்)",
+    flameSensor: "தீச்சுடர் சென்சார்",
+    smokeSensor: "புகை (MQ-2)",
+    temperatureSensor: "வெப்பநிலை",
+    lightSensor: "ஒளி (LDR)",
+    presetNormal: "🌿 இயல்பான வயல்",
+    presetSmoke: "💨 புகை மாறுபாடு",
+    presetHeat: "🌡️ கடும் வெப்பம்",
+    presetFire: "🔥 தீ செயலில்",
+    resetSensors: "↺ மீட்டமை",
+    enableAlertSound: "🔇 எச்சரிக்கை ஒலியை இயக்கு",
+    muteAlertSound: "🔊 எச்சரிக்கை ஒலியை முடக்கு",
+    fireVoiceMessage: "எச்சரிக்கை. வயலில் தீ ஆபத்து கணிக்கப்பட்டுள்ளது. அனைவரையும் அந்தப் பகுதியிலிருந்து வெளியேற்றி, தீ பாதுகாப்பு நடைமுறைகளைப் பின்பற்றுங்கள்.",
+    predict: "இப்போது கணிக்கவும்",
+    predResult: "கணிப்பு முடிவு",
+    confidence: "நம்பகத்தன்மை",
+    cropHealthy: "ஆரோக்கியமான பயிர்",
+    cropFireHazard: "தீ ஆபத்து எச்சரிக்கை!",
+    recSafe1: "வழக்கமான பயிர் கண்காணிப்பை தொடரவும்",
+    recSafe2: "நீர் தெளிப்பான் தயார் நிலையில் உள்ளது",
+    recDanger1: "தொழிலாளர்களை பாதுகாப்பாக வெளியேற்றவும்",
+    recDanger2: "தானியங்கி நீர் தெளிப்பான் இயக்கப்பட்டது",
+    recommendedAction: "பரிந்துரைக்கப்படும் நடவடிக்கை:",
+    whatsappAlert: "WhatsApp எச்சரிக்கை",
+    mobileSms: "குறுஞ்செய்தி",
+    fieldTrends: "வயல் நிலவரம் (நிகழ்நேரம்)",
+    stream: "தொடங்கு",
+    pauseStream: "நிறுத்து",
+    temperatureLabel: "வெப்பநிலை (°C)",
+    smokeLabel: "புகை (PPM)",
+    cropRiskDistribution: "பயிர் மற்றும் ஆபத்து பகிர்வு",
+    safeIndex: "பாதுகாப்பு குறியீடு",
+    cropNameRice: "நெல்",
+    cropNameWheat: "கோதுமை",
+    cropNameMaize: "மக்காச்சோளம்",
+    keyInsights: "முக்கியக் குறிப்புகள்",
+    insightTemperature: "வயல் வெப்பநிலை பாதுகாப்பான வரம்பில் உள்ளது (< 35.0°C).",
+    insightSmoke: "புகை அளவு சுத்தமான காற்றுக்கான வரம்பில் உள்ளது (< 14.0 PPM).",
+    insightFlame: "திறந்த தீச்சுடரோ எரிதல் கதிர்வீச்சோ கண்டறியப்படவில்லை.",
+    farmLandscapeAlt: "விவசாயப் பண்ணை நிலப்பரப்பு",
+    telemetryHeader: "வயல் சென்சார் கணிப்பு பதிவுகள் (SQLite)",
+    exportCsv: "CSV ஏற்றுமதி",
+    clearLog: "பதிவை அழி",
+    confirmClear: "சென்சார் வரலாற்றுப் பதிவுகளை அழிக்க விரும்புகிறீர்களா?",
+    logCleared: "பதிவு அழிக்கப்பட்டது.",
+    fireAlert: "தீ எச்சரிக்கை",
+    normalStatus: "இயல்பு",
+    firePrediction: "தீ",
+    noFirePrediction: "தீ இல்லை",
+    algoTripped: "எச்சரிக்கை",
+    algoSafe: "பாதுகாப்பு",
+    footerBrand: "AgriGuard AI | நவீன விவசாயம். சிறந்த முடிவுகள்.",
+    systemsOperational: "அனைத்து அமைப்புகளும் செயல்படுகின்றன",
+    chatTitle: "ஸ்மார்ட் தீ கணிப்பு AI",
+    chatWelcome: "வணக்கம்! நான் உங்கள் விவசாயம் மற்றும் தீ பாதுகாப்பு AI உதவியாளர். வயல் நிலை, புகை வரம்புகள் அல்லது அவசர நடவடிக்கைகள் குறித்து கேளுங்கள்.",
+    chatAnalyzing: "நிகழ்நேர சென்சார் தரவைப் பகுப்பாய்வு செய்கிறது...",
+    chatPromptSafe: "வயல் பாதுகாப்பாக உள்ளதா?",
+    chatPromptLimits: "பாதுகாப்பு வரம்புகள்?",
+    chatPromptEmergency: "அவசர நடவடிக்கைகள்",
+    chatPlaceholder: "தமிழில், ஆங்கிலத்தில் அல்லது இந்தியில் கேளுங்கள்...",
+    chatFallback: "உதவியாளரை அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    chatSend: "அனுப்பு",
+    chatBtn: "💬 AI தீ கணிப்பாளர்",
+    thTimestamp: "நேரம் (உள்ளூர் நேரம்)",
+    thFlame: "தீ சுடர்",
+    thSmoke: "புகை (PPM)",
+    thTemp: "வெப்பநிலை (°C)",
+    thLight: "ஒளி",
+    thAlgo1: "அல்காரிதம் 1",
+    thDt: "முடிவு மரம் (DT)",
+    thStatus: "கணிப்பு நிலை"
+  },
+  hi: {
+    headerTitle: "स्मार्ट कृषि निगरानी प्रणाली",
+    headerSub: "मशीन लर्निंग द्वारा वास्तविक समय में फसल एवं खेत की निगरानी",
+    brandSub: "स्मार्ट खेती • बेहतर भविष्य",
+    navDashboard: "डैशबोर्ड",
+    navCrop: "फसल पूर्वानुमान",
+    navAnalytics: "खेत विश्लेषण",
+    navHistory: "इतिहास",
+    navSettings: "सेटिंग्स",
+    fieldNodeTitle: "सटीक कृषि फील्ड नोड",
+    tractorAlt: "खेत में ट्रैक्टर",
+    supervisorTitle: "खेत सुरक्षा पर्यवेक्षक",
+    systemOnline: "प्रणाली ऑनलाइन",
+    datasetBadge: "डेटासेट : फसल उपज और आग डेटा",
+    modelBadge: "मॉडल : डिसीजन ट्री (F1: 89.0%, RPD: 2.039)",
+    statusHealthy: "खेत की स्थिति : सुरक्षित",
+    statusFireAlert: "खेत की स्थिति : आग की चेतावनी!",
+    sensorReadings: "सेंसर रीडिंग",
+    gaugeTemperature: "तापमान",
+    gaugeSmoke: "धुआं PPM",
+    gaugeFlame: "लौ सेंसर",
+    gaugeLight: "प्रकाश तीव्रता",
+    flameSafe: "0 (सुरक्षित)",
+    flameActive: "1 (लौ)",
+    lightNormal: "0 (सामान्य)",
+    lightGlow: "1 (तेज प्रकाश)",
+    flameSafeDetail: "0 (लौ नहीं)",
+    flameActiveDetail: "1 (लौ सक्रिय!)",
+    lightNormalDetail: "0 (सामान्य दिन का प्रकाश)",
+    lightGlowDetail: "1 (तेज प्रकाश / दहन)",
+    simTitle: "फसल स्वास्थ्य सिम्युलेटर",
+    sensorControl: "4 सेंसर • रीयल-टाइम नियंत्रण",
+    cropType: "फसल का प्रकार",
+    cropRice: "🌾 धान",
+    cropWheat: "🌾 गेहूं",
+    cropMaize: "🌽 मक्का",
+    cropSugarcane: "🎋 गन्ना",
+    fieldSector: "खेत का क्षेत्र / मिट्टी",
+    zoneA: "क्षेत्र A (दोमट मिट्टी)",
+    zoneB: "क्षेत्र B (चिकनी मिट्टी)",
+    zoneC: "क्षेत्र C (बलुई दोमट मिट्टी)",
+    flameSensor: "लौ सेंसर",
+    smokeSensor: "धुआं (MQ-2)",
+    temperatureSensor: "तापमान",
+    lightSensor: "प्रकाश (LDR)",
+    presetNormal: "🌿 सामान्य खेत",
+    presetSmoke: "💨 धुआं असामान्यता",
+    presetHeat: "🌡️ तेज गर्मी",
+    presetFire: "🔥 सक्रिय आग",
+    resetSensors: "↺ रीसेट",
+    enableAlertSound: "🔇 अलर्ट ध्वनि चालू करें",
+    muteAlertSound: "🔊 अलर्ट ध्वनि बंद करें",
+    fireVoiceMessage: "चेतावनी। खेत में आग का खतरा अनुमानित है। सभी लोगों को क्षेत्र से बाहर निकालें और अग्नि सुरक्षा निर्देशों का पालन करें।",
+    predict: "अभी भविष्यवाणी करें",
+    predResult: "भविष्यवाणी परिणाम",
+    confidence: "विश्वास स्तर",
+    cropHealthy: "स्वस्थ फसल",
+    cropFireHazard: "आग का खतरा चेतावनी!",
+    recSafe1: "नियमित फसल निगरानी जारी रखें",
+    recSafe2: "स्प्रिंकलर स्टैंडबाय मोड में है",
+    recDanger1: "मजदूरों को तुरंत सुरक्षित स्थान पर ले जाएं",
+    recDanger2: "स्वचालित जल स्प्रिंकलर सक्रिय हो गया",
+    recommendedAction: "अनुशंसित कार्रवाई:",
+    whatsappAlert: "WhatsApp चेतावनी",
+    mobileSms: "मोबाइल SMS",
+    fieldTrends: "खेत का रुझान (रीयल-टाइम)",
+    stream: "स्ट्रीम",
+    pauseStream: "स्ट्रीम रोकें",
+    temperatureLabel: "तापमान (°C)",
+    smokeLabel: "धुआं (PPM)",
+    cropRiskDistribution: "फसल और जोखिम वितरण",
+    safeIndex: "सुरक्षा सूचकांक",
+    cropNameRice: "धान",
+    cropNameWheat: "गेहूं",
+    cropNameMaize: "मक्का",
+    keyInsights: "मुख्य जानकारी",
+    insightTemperature: "खेत का तापमान सुरक्षित सीमा में है (< 35.0°C)।",
+    insightSmoke: "धुएं का स्तर स्वच्छ हवा की सीमा में है (< 14.0 PPM)।",
+    insightFlame: "कोई खुली लौ या दहन विकिरण नहीं मिला।",
+    farmLandscapeAlt: "कृषि फार्म का दृश्य",
+    telemetryHeader: "खेत सेंसर पूर्वानुमान लॉग (SQLite)",
+    exportCsv: "CSV निर्यात",
+    clearLog: "लॉग साफ करें",
+    confirmClear: "क्या आप सेंसर इतिहास लॉग साफ करना चाहते हैं?",
+    logCleared: "लॉग साफ किया गया।",
+    fireAlert: "आग की चेतावनी",
+    normalStatus: "सामान्य",
+    firePrediction: "आग",
+    noFirePrediction: "आग नहीं",
+    algoTripped: "सक्रिय",
+    algoSafe: "सुरक्षित",
+    footerBrand: "AgriGuard AI | स्मार्ट कृषि। बेहतर निर्णय।",
+    systemsOperational: "सभी प्रणालियां चालू हैं",
+    chatTitle: "स्मार्ट अग्नि पूर्वानुमान AI",
+    chatWelcome: "नमस्ते! मैं आपका कृषि और अग्नि सुरक्षा AI सहायक हूं। खेत की स्थिति, धुएं की सीमा या आपातकालीन कदमों के बारे में पूछें।",
+    chatAnalyzing: "रीयल-टाइम सेंसर डेटा का विश्लेषण हो रहा है...",
+    chatPromptSafe: "क्या खेत सुरक्षित है?",
+    chatPromptLimits: "सुरक्षा सीमाएं?",
+    chatPromptEmergency: "आपातकालीन कदम",
+    chatPlaceholder: "अंग्रेज़ी, तमिल या हिंदी में पूछें...",
+    chatFallback: "सहायक से संपर्क नहीं हो पाया। कृपया फिर से प्रयास करें।",
+    chatSend: "भेजें",
+    chatBtn: "💬 AI अग्नि भविष्यवक्ता",
+    thTimestamp: "समय (स्थानीय समय)",
+    thFlame: "ज्वाला",
+    thSmoke: "धुआं (PPM)",
+    thTemp: "तापमान (°C)",
+    thLight: "प्रकाश",
+    thAlgo1: "एल्गोरिथम 1",
+    thDt: "निर्णय वृक्ष (DT)",
+    thStatus: "भविष्यवाणी स्थिति"
+  }
+};
+
+function setLanguage(lang) {
+  currentLanguage = Object.prototype.hasOwnProperty.call(i18n, lang) ? lang : 'en';
+  const d = i18n[currentLanguage];
+  document.documentElement.lang = currentLanguage === 'ta' ? 'ta-IN' : currentLanguage === 'hi' ? 'hi-IN' : 'en';
+  document.getElementById('langSelect').value = currentLanguage;
+
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const key = element.dataset.i18n;
+    if (d[key]) element.textContent = d[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+    const key = element.dataset.i18nPlaceholder;
+    if (d[key]) element.placeholder = d[key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(element => {
+    const key = element.dataset.i18nTitle;
+    if (d[key]) element.title = d[key];
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(element => {
+    const key = element.dataset.i18nAlt;
+    if (d[key]) element.alt = d[key];
+  });
+  document.querySelectorAll('[data-status-key]').forEach(element => {
+    const key = element.dataset.statusKey;
+    if (d[key]) element.textContent = d[key];
+  });
+  
+  document.getElementById('txtHeaderTitle').innerText = d.headerTitle;
+  document.getElementById('txtHeaderSub').innerText = d.headerSub;
+  document.getElementById('lblSystemOnline').innerText = d.systemOnline;
+  document.getElementById('lblSensorReadings').innerText = d.sensorReadings;
+  document.getElementById('lblSimulatorTitle').innerText = d.simTitle;
+  document.getElementById('lblPredict').innerText = d.predict;
+  document.getElementById('lblPredResult').innerText = d.predResult;
+  document.getElementById('lblChatBtn').innerText = d.chatBtn;
+  
+  document.getElementById('thTimestamp').innerText = d.thTimestamp;
+  document.getElementById('thFlame').innerText = d.thFlame;
+  document.getElementById('thSmoke').innerText = d.thSmoke;
+  document.getElementById('thTemp').innerText = d.thTemp;
+  document.getElementById('thLight').innerText = d.thLight;
+  document.getElementById('thAlgo1').innerText = d.thAlgo1;
+  document.getElementById('thDt').innerText = d.thDt;
+  document.getElementById('thStatus').innerText = d.thStatus;
+  document.getElementById('lblConfidence').innerText = d.confidence;
+
+  const statusHeader = document.getElementById('lblTelemetryHeader');
+  if (statusHeader) statusHeader.innerText = d.telemetryHeader;
+  document.getElementById('lblStreamText').innerText = isStreaming ? d.pauseStream : d.stream;
+  document.querySelectorAll('#telemetryTableBody [data-status-key]').forEach(element => {
+    const key = element.dataset.statusKey;
+    if (d[key]) element.textContent = d[key];
+  });
+  document.querySelectorAll('#telemetryTableBody [data-prediction]').forEach(element => {
+    const prediction = element.dataset.prediction.toLowerCase();
+    element.textContent = prediction === 'fire' ? d.firePrediction : d.noFirePrediction;
+  });
+  document.querySelectorAll('#telemetryTableBody [data-algo-alert]').forEach(element => {
+    element.textContent = element.dataset.algoAlert === 'TRIPPED' ? d.algoTripped : d.algoSafe;
+  });
+
+  // Refresh status strings
+  const isFire = document.getElementById('cardPredictionResult').classList.contains('hazard-mode');
+  if (isFire) {
+    document.getElementById('headerFieldStatusText').innerText = d.statusFireAlert;
+    document.getElementById('simStatusText').innerText = d.cropFireHazard;
+    document.getElementById('resultTitle').innerText = d.cropFireHazard;
+    document.getElementById('recAction1').innerText = d.recDanger1;
+    document.getElementById('recAction2').innerText = d.recDanger2;
+  } else {
+    document.getElementById('headerFieldStatusText').innerText = d.statusHealthy;
+    document.getElementById('simStatusText').innerText = d.cropHealthy;
+    document.getElementById('resultTitle').innerText = d.cropHealthy;
+    document.getElementById('recAction1').innerText = d.recSafe1;
+    document.getElementById('recAction2').innerText = d.recSafe2;
+  }
+  updateArcGaugesPreview();
+  updateChartLanguage(d);
+  updateClock();
+  updateAlertSoundButton();
+}
+
+function updateChartLanguage(d) {
+  if (chartTrendsInstance) {
+    chartTrendsInstance.data.datasets[0].label = d.temperatureLabel;
+    chartTrendsInstance.data.datasets[1].label = d.smokeLabel;
+    chartTrendsInstance.update();
+  }
+  if (chartDonutInstance) {
+    chartDonutInstance.data.labels = [d.cropNameRice, d.cropNameWheat, d.cropNameMaize];
+    chartDonutInstance.update();
+  }
+}
+
+// Sidebar Navigation Smooth Activation
+function activateNav(el, sectionId) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  
+  if (sectionId === 'dashboard' || sectionId === 'simulator') {
+    document.getElementById('sectionDashboard').scrollIntoView({ behavior: 'smooth' });
+  } else if (sectionId === 'trends') {
+    document.getElementById('sectionAnalytics').scrollIntoView({ behavior: 'smooth' });
+  } else if (sectionId === 'history') {
+    document.getElementById('sectionHistory').scrollIntoView({ behavior: 'smooth' });
+  } else if (sectionId === 'settings') {
+    document.getElementById('cardSimulator').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// Live Clock and Date Updater
+function updateClock() {
+  const now = new Date();
+  const optionsDate = { month: 'short', day: 'numeric', year: 'numeric' };
+  const locale = currentLanguage === 'ta' ? 'ta-IN' : currentLanguage === 'hi' ? 'hi-IN' : 'en-US';
+  document.getElementById('liveDateStr').innerText = now.toLocaleDateString(locale, optionsDate);
+  document.getElementById('liveTimeStr').innerText = now.toLocaleTimeString(locale);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function csrfHeaders(headers = {}) {
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+  return { ...headers, 'X-CSRF-Token': token };
+}
+
+function redirectToLoginIfUnauthorized(response) {
+  if (response.status !== 401) return false;
+  window.location.assign('/login');
+  return true;
+}
+
+// Input Synchronization Functions
+function syncSmokeFromRange(val) {
+  const num = parseFloat(val).toFixed(1);
+  document.getElementById('numSmoke').value = num;
+  document.getElementById('badgeSmokeVal').innerText = num + " ppm";
+  updateArcGaugesPreview();
+}
+function syncSmokeFromNum(val) {
+  let num = parseFloat(val);
+  if (isNaN(num)) num = 10.0;
+  if (num < 10) num = 10;
+  if (num > 25) num = 25;
+  document.getElementById('rangeSmoke').value = num;
+  document.getElementById('badgeSmokeVal').innerText = num.toFixed(1) + " ppm";
+  updateArcGaugesPreview();
+}
+function syncTempFromRange(val) {
+  const num = parseFloat(val).toFixed(1);
+  document.getElementById('numTemp').value = num;
+  document.getElementById('badgeTempVal').innerText = num + " °C";
+  updateArcGaugesPreview();
+}
+function syncTempFromNum(val) {
+  let num = parseFloat(val);
+  if (isNaN(num)) num = 20.0;
+  if (num < 20) num = 20;
+  if (num > 55) num = 55;
+  document.getElementById('rangeTemp').value = num;
+  document.getElementById('badgeTempVal').innerText = num.toFixed(1) + " °C";
+  updateArcGaugesPreview();
+}
+
+function updateArcGaugesPreview() {
+  const d = i18n[currentLanguage] || i18n.en;
+  const smoke = parseFloat(document.getElementById('numSmoke').value) || 12.5;
+  const temp = parseFloat(document.getElementById('numTemp').value) || 31.0;
+  const flame = document.getElementById('switchFlame').checked ? 1 : 0;
+  const light = document.getElementById('switchLight').checked ? 1 : 0;
+
+  document.getElementById('blynkSmokeVal').innerHTML = smoke.toFixed(1) + '<span class="arc-center-unit">ppm</span>';
+  document.getElementById('blynkTempVal').innerHTML = temp.toFixed(1) + '<span class="arc-center-unit">°C</span>';
+  document.getElementById('blynkFlameVal').innerText = flame === 1 ? d.flameActive : d.flameSafe;
+  document.getElementById('blynkLightVal').innerText = light === 1 ? d.lightGlow : d.lightNormal;
+
+  document.getElementById('badgeFlame').innerText = flame === 1 ? d.flameActiveDetail : d.flameSafeDetail;
+  document.getElementById('badgeLight').innerText = light === 1 ? d.lightGlowDetail : d.lightNormalDetail;
+
+  // Calculate SVG stroke-dashoffset (total length ~ 226)
+  // Temp 20-55 °C:
+  const tempFraction = Math.min(Math.max((temp - 20) / (55 - 20), 0), 1);
+  const tempOffset = 226 - (tempFraction * (226 - 65));
+  document.getElementById('arcTempPath').style.strokeDashoffset = tempOffset;
+
+  // Smoke 10-25 PPM:
+  const smokeFraction = Math.min(Math.max((smoke - 10) / (25 - 10), 0), 1);
+  const smokeOffset = 226 - (smokeFraction * (226 - 65));
+  document.getElementById('arcSmokePath').style.strokeDashoffset = smokeOffset;
+
+  // Flame
+  document.getElementById('arcFlamePath').style.strokeDashoffset = flame === 1 ? 65 : 180;
+  document.getElementById('arcFlamePath').setAttribute('stroke', flame === 1 ? 'url(#tempGrad)' : 'url(#flameGrad)');
+
+  // Light
+  document.getElementById('arcLightPath').style.strokeDashoffset = light === 1 ? 65 : 160;
+}
+
+// Preset Handler
+function applyPreset(flame, smoke, temp, light) {
+  document.getElementById('switchFlame').checked = (flame === 1);
+  document.getElementById('switchLight').checked = (light === 1);
+  document.getElementById('rangeSmoke').value = smoke;
+  document.getElementById('numSmoke').value = smoke;
+  document.getElementById('badgeSmokeVal').innerText = smoke.toFixed(1) + " ppm";
+  document.getElementById('rangeTemp').value = temp;
+  document.getElementById('numTemp').value = temp;
+  document.getElementById('badgeTempVal').innerText = temp.toFixed(1) + " °C";
+  updateArcGaugesPreview();
+}
+
+function resetSensors() {
+  if (isStreaming) toggleTelemetryStream();
+  applyPreset(0, 12.5, 31.0, 0);
+  document.getElementById('cropSelect').value = 'rice';
+  document.getElementById('sectorSelect').value = 'zoneA';
+
+  isFireAlertActive = false;
+  stopAlertSound();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+  const d = i18n[currentLanguage] || i18n.en;
+  const cardResult = document.getElementById('cardPredictionResult');
+  const headerBadge = document.getElementById('headerFieldStatusBadge');
+  const simPill = document.getElementById('simStatusPill');
+  cardResult.classList.remove('hazard-mode');
+  headerBadge.className = 'pill-badge status-safe';
+  headerBadge.innerHTML = '<span id="headerFieldStatusDot">✔</span><span id="headerFieldStatusText">' + d.statusHealthy + '</span>';
+  simPill.innerHTML = '<span id="simStatusIcon">✔</span><span id="simStatusText">' + d.cropHealthy + '</span>';
+  document.getElementById('resultIcon').innerText = '🌱';
+  document.getElementById('resultTitle').innerText = d.cropHealthy;
+  document.getElementById('resultConfidenceValue').innerText = '95.7';
+  document.getElementById('recActionChk1').innerText = '✔';
+  document.getElementById('recActionChk1').style.color = 'var(--neon-green)';
+  document.getElementById('recAction1').innerText = d.recSafe1;
+  document.getElementById('recActionChk2').innerText = '✔';
+  document.getElementById('recActionChk2').style.color = 'var(--neon-green)';
+  document.getElementById('recAction2').innerText = d.recSafe2;
+  document.getElementById('linkWhatsApp').href = 'https://api.whatsapp.com/send?phone=919750149508&text=AgriGuard%20Status:%20Field%20Safe';
+  document.getElementById('linkSms').href = 'sms:+919750149508?body=AgriGuard%20Status:%20Field%20Safe';
+}
+
+function updateAlertSoundButton() {
+  const button = document.getElementById('btnAlertSound');
+  if (!button) return;
+  const d = i18n[currentLanguage] || i18n.en;
+  button.textContent = alertSoundMuted ? d.enableAlertSound : d.muteAlertSound;
+  button.setAttribute('aria-pressed', String(!alertSoundMuted));
+}
+
+function unlockAlertAudio() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    console.error("Fire alert sound is unavailable: Web Audio API is not supported.");
+    return;
+  }
+
+  try {
+    if (!alertAudioContext) alertAudioContext = new AudioContextConstructor();
+    if (alertAudioContext.state !== 'running') {
+      alertAudioReady = alertAudioContext.resume().catch(error => {
+        console.error("Could not enable fire alert sound:", error);
+      });
+    }
+  } catch (error) {
+    console.error("Could not initialize fire alert sound:", error);
+  }
+}
+
+async function startAlertSound() {
+  if (alertSoundMuted || !isFireAlertActive) return;
+  if (!alertAudioContext) {
+    console.error("Fire alert sound is not enabled. Click Predict or Enable alert sound first.");
+    return;
+  }
+
+  await alertAudioReady;
+  if (alertSoundMuted || !isFireAlertActive) return;
+  if (alertAudioContext.state !== 'running') {
+    console.error("Fire alert sound is blocked. Click Enable alert sound and try again.");
+    return;
+  }
+  if (alertOscillator) return;
+
+  const oscillator = alertAudioContext.createOscillator();
+  const gain = alertAudioContext.createGain();
+  oscillator.type = 'square';
+  oscillator.frequency.setValueAtTime(660, alertAudioContext.currentTime);
+  gain.gain.setValueAtTime(0.04, alertAudioContext.currentTime);
+  oscillator.connect(gain);
+  gain.connect(alertAudioContext.destination);
+  alertOscillator = oscillator;
+  alertGain = gain;
+  oscillator.start();
+
+  let highTone = false;
+  alertToneInterval = setInterval(() => {
+    if (!alertOscillator || !alertAudioContext) return;
+    highTone = !highTone;
+    alertOscillator.frequency.setTargetAtTime(highTone ? 880 : 660, alertAudioContext.currentTime, 0.04);
+  }, 450);
+}
+
+function stopAlertSound() {
+  if (alertToneInterval !== null) {
+    clearInterval(alertToneInterval);
+    alertToneInterval = null;
+  }
+  if (alertGain && alertAudioContext && alertAudioContext.state === 'running') {
+    alertGain.gain.setTargetAtTime(0, alertAudioContext.currentTime, 0.02);
+  }
+  if (alertOscillator) {
+    alertOscillator.stop();
+    alertOscillator.disconnect();
+    alertOscillator = null;
+  }
+  if (alertGain) {
+    alertGain.disconnect();
+    alertGain = null;
+  }
+}
+
+function speakFireAlert() {
+  if (alertSoundMuted) return;
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    console.error("Fire voice alert is unavailable: speech synthesis is not supported.");
+    return;
+  }
+
+  const d = i18n[currentLanguage] || i18n.en;
+  const utterance = new SpeechSynthesisUtterance(d.fireVoiceMessage);
+  utterance.lang = currentLanguage === 'ta' ? 'ta-IN' : currentLanguage === 'hi' ? 'hi-IN' : 'en-US';
+  utterance.rate = 0.95;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleAlertSound() {
+  alertSoundMuted = !alertSoundMuted;
+  if (alertSoundMuted) {
+    stopAlertSound();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  } else {
+    unlockAlertAudio();
+    if (isFireAlertActive) {
+      startAlertSound().catch(error => console.error("Could not play fire alert sound:", error));
+      speakFireAlert();
+    }
+  }
+  updateAlertSoundButton();
+}
+
+function predictNow() {
+  unlockAlertAudio();
+  executePrediction();
+}
+
+// Core Prediction Request to Flask Backend
+async function executePrediction() {
+  updateArcGaugesPreview();
+  const flame = document.getElementById('switchFlame').checked ? 1 : 0;
+  const smoke = parseFloat(document.getElementById('numSmoke').value) || 12.5;
+  const temp = parseFloat(document.getElementById('numTemp').value) || 31.0;
+  const light = document.getElementById('switchLight').checked ? 1 : 0;
+
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        flame,
+        smoke,
+        temperature: temp,
+        light,
+        crop: document.getElementById('cropSelect').value
+      })
+    });
+    if (redirectToLoginIfUnauthorized(res)) return;
+    const data = await res.json();
+    renderPredictionOutcome(data);
+  } catch (err) {
+    console.error("Prediction error:", err);
+  }
+}
+
+function renderPredictionOutcome(data) {
+  const d = i18n[currentLanguage] || i18n.en;
+  const isFire = (data.status && data.status.toUpperCase().includes('FIRE'));
+  const wasFireAlertActive = isFireAlertActive;
+  isFireAlertActive = isFire;
+  if (isFire) {
+    startAlertSound().catch(error => console.error("Could not play fire alert sound:", error));
+    if (!wasFireAlertActive) speakFireAlert();
+  } else {
+    stopAlertSound();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+  const cardResult = document.getElementById('cardPredictionResult');
+  const headerBadge = document.getElementById('headerFieldStatusBadge');
+  const simPill = document.getElementById('simStatusPill');
+
+  if (isFire) {
+    cardResult.classList.add('hazard-mode');
+    headerBadge.className = 'pill-badge status-fire';
+    headerBadge.innerHTML = '<span id="headerFieldStatusDot">🚨</span><span id="headerFieldStatusText">' + d.statusFireAlert + '</span>';
+    
+    simPill.innerHTML = '<span id="simStatusIcon" style="color: #ff85a1;">🚨</span><span id="simStatusText" style="color: #ff85a1;">' + d.cropFireHazard + '</span>';
+    
+    document.getElementById('resultIcon').innerText = '🔥';
+    document.getElementById('resultTitle').innerText = d.cropFireHazard;
+    document.getElementById('resultConfidenceValue').innerText = data.confidence || 98.4;
+    
+    document.getElementById('recActionChk1').innerText = '🚨';
+    document.getElementById('recActionChk1').style.color = 'var(--neon-red)';
+    document.getElementById('recAction1').innerText = d.recDanger1;
+    
+    document.getElementById('recActionChk2').innerText = '🚨';
+    document.getElementById('recActionChk2').style.color = 'var(--neon-red)';
+    document.getElementById('recAction2').innerText = d.recDanger2;
+
+    // Update emergency links
+    const phone = "919750149508";
+    const msg = encodeURIComponent(`🚨 CRITICAL FIRE ALERT! Temperature: ${data.inputs?.temperature || ''}°C, Smoke: ${data.inputs?.smoke || ''} PPM. Immediate evacuation & sprinklers active!`);
+    document.getElementById('linkWhatsApp').href = `https://api.whatsapp.com/send?phone=${phone}&text=${msg}`;
+    document.getElementById('linkSms').href = `sms:+${phone}?body=${msg}`;
+
+  } else {
+    cardResult.classList.remove('hazard-mode');
+    headerBadge.className = 'pill-badge status-safe';
+    headerBadge.innerHTML = '<span id="headerFieldStatusDot">✔</span><span id="headerFieldStatusText">' + d.statusHealthy + '</span>';
+    
+    simPill.innerHTML = '<span id="simStatusIcon">✔</span><span id="simStatusText">' + d.cropHealthy + '</span>';
+    
+    document.getElementById('resultIcon').innerText = '🌱';
+    document.getElementById('resultTitle').innerText = d.cropHealthy;
+    document.getElementById('resultConfidenceValue').innerText = data.confidence || 95.7;
+    
+    document.getElementById('recActionChk1').innerText = '✔';
+    document.getElementById('recActionChk1').style.color = 'var(--neon-green)';
+    document.getElementById('recAction1').innerText = d.recSafe1;
+    
+    document.getElementById('recActionChk2').innerText = '✔';
+    document.getElementById('recActionChk2').style.color = 'var(--neon-green)';
+    document.getElementById('recAction2').innerText = d.recSafe2;
+
+    const phone = "919750149508";
+    const msg = encodeURIComponent("AgriGuard Status: Field Healthy and Safe. All telemetry within normal parameters.");
+    document.getElementById('linkWhatsApp').href = `https://api.whatsapp.com/send?phone=${phone}&text=${msg}`;
+    document.getElementById('linkSms').href = `sms:+${phone}?body=${msg}`;
+  }
+
+  // Prepend row to telemetry table
+  if (data.timestamp) {
+    prependTelemetryRow(data);
+  }
+
+  // Update Trends chart with new point
+  if (chartTrendsInstance && data.inputs) {
+    const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    chartTrendsInstance.data.labels.push(timeLabel);
+    chartTrendsInstance.data.datasets[0].data.push(data.inputs.temperature);
+    chartTrendsInstance.data.datasets[1].data.push(data.inputs.smoke);
+    if (chartTrendsInstance.data.labels.length > 12) {
+      chartTrendsInstance.data.labels.shift();
+      chartTrendsInstance.data.datasets[0].data.shift();
+      chartTrendsInstance.data.datasets[1].data.shift();
+    }
+    chartTrendsInstance.update();
+  }
+}
+
+function prependTelemetryRow(data) {
+  const tbody = document.getElementById('telemetryTableBody');
+  if (tbody.querySelector('[data-i18n="logCleared"]')) {
+    tbody.innerHTML = "";
+  }
+  const d = i18n[currentLanguage] || i18n.en;
+  const isFire = (data.status && data.status.toUpperCase().includes('FIRE'));
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${data.timestamp}</td>
+    <td>${data.inputs ? data.inputs.flame : (data.flame || 0)}</td>
+    <td>${data.inputs ? parseFloat(data.inputs.smoke).toFixed(2) : parseFloat(data.smoke).toFixed(2)}</td>
+    <td>${data.inputs ? parseFloat(data.inputs.temperature).toFixed(1) : parseFloat(data.temperature).toFixed(1)}</td>
+    <td>${data.inputs ? data.inputs.light : (data.light || 0)}</td>
+    <td data-algo-alert="${data.algo1_rule || (isFire ? 'TRIPPED' : 'SAFE')}">${data.algo1_rule === 'TRIPPED' ? d.algoTripped : d.algoSafe}</td>
+    <td data-prediction="${data.dt_prediction || (isFire ? 'Fire' : 'No Fire')}">${data.dt_prediction === 'Fire' ? d.firePrediction : d.noFirePrediction}</td>
+    <td>
+      <span class="status-badge-cell ${isFire ? 'danger' : 'safe'}" data-status-key="${isFire ? 'fireAlert' : 'normalStatus'}">${isFire ? d.fireAlert : d.normalStatus}</span>
+    </td>
+  `;
+  tbody.insertBefore(tr, tbody.firstChild);
+}
+
+async function clearTelemetryHistory() {
+  const d = i18n[currentLanguage] || i18n.en;
+  if (!confirm(d.confirmClear)) return;
+  try {
+    const res = await fetch('/api/clear', { method: 'POST', headers: csrfHeaders() });
+    if (redirectToLoginIfUnauthorized(res)) return;
+    if (res.ok) {
+      document.getElementById('telemetryTableBody').innerHTML = `<tr><td colspan="8" data-i18n="logCleared" style="text-align:center; color: var(--text-faint); padding: 20px;">${d.logCleared}</td></tr>`;
+    }
+  } catch (err) {
+    console.error("Clear history error:", err);
+  }
+}
+
+// Telemetry Streaming Toggle
+function toggleTelemetryStream() {
+  isStreaming = !isStreaming;
+  const d = i18n[currentLanguage] || i18n.en;
+  const btn = document.getElementById('btnStreamToggle');
+  const lbl = document.getElementById('lblStreamText');
+  if (isStreaming) {
+    unlockAlertAudio();
+    btn.style.background = 'var(--neon-green)';
+    btn.style.color = '#032014';
+    lbl.innerText = d.pauseStream;
+    streamInterval = setInterval(() => {
+      // Simulate small natural fluctuating drift
+      let t = parseFloat(document.getElementById('numTemp').value) + (Math.random() * 0.8 - 0.4);
+      let s = parseFloat(document.getElementById('numSmoke').value) + (Math.random() * 0.4 - 0.2);
+      if (t < 20) t = 20; if (t > 50) t = 50;
+      if (s < 10) s = 10; if (s > 24) s = 24;
+      document.getElementById('numTemp').value = t.toFixed(1);
+      document.getElementById('rangeTemp').value = t.toFixed(1);
+      document.getElementById('badgeTempVal').innerText = t.toFixed(1) + " °C";
+
+      document.getElementById('numSmoke').value = s.toFixed(1);
+      document.getElementById('rangeSmoke').value = s.toFixed(1);
+      document.getElementById('badgeSmokeVal').innerText = s.toFixed(1) + " ppm";
+
+      executePrediction();
+    }, 3000);
+  } else {
+    btn.style.background = 'rgba(0,0,0,0.45)';
+    btn.style.color = '#ffffff';
+    lbl.innerText = d.stream;
+    clearInterval(streamInterval);
+  }
+}
+
+// Initialize Charts
+function initCharts() {
+  // 1. Trends Multi-Line Chart
+  const ctxTrends = document.getElementById('chartTrends').getContext('2d');
+  chartTrendsInstance = new Chart(ctxTrends, {
+    type: 'line',
+    data: {
+      labels: ['10:10', '10:11', '10:12', '10:13', '10:14', '10:15', '10:16', '10:17', '10:18'],
+      datasets: [
+        {
+          label: 'Temperature (°C)',
+          data: [30.5, 31.0, 31.2, 30.8, 31.5, 31.1, 31.0, 31.4, 31.0],
+          borderColor: '#ff6b35',
+          backgroundColor: 'rgba(255, 107, 53, 0.08)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointBackgroundColor: '#ff6b35'
+        },
+        {
+          label: 'Smoke (PPM)',
+          data: [12.0, 12.2, 12.4, 12.1, 12.5, 12.3, 12.5, 12.6, 12.5],
+          borderColor: '#00f2fe',
+          backgroundColor: 'rgba(0, 242, 254, 0.08)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointBackgroundColor: '#00f2fe'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          labels: { color: '#86efac', font: { size: 11, family: 'Plus Jakarta Sans', weight: '700' } }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#86efac', font: { size: 10 } }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#86efac', font: { size: 10 } }
+        }
+      }
+    }
+  });
+
+  // 2. Crop & Risk Donut Chart
+  const ctxDonut = document.getElementById('chartDonut').getContext('2d');
+  chartDonutInstance = new Chart(ctxDonut, {
+    type: 'doughnut',
+    data: {
+      labels: ['Rice', 'Wheat', 'Maize'],
+      datasets: [{
+        data: [60, 25, 15],
+        backgroundColor: ['#00e676', '#facc15', '#00f2fe'],
+        borderColor: '#061a12',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+// Floating AI Chatbot
+function toggleChatWindow() {
+  const win = document.getElementById('chatWindow');
+  win.classList.toggle('open');
+  if (win.classList.contains('open')) {
+    document.getElementById('chatInput').focus();
+  }
+}
+function handleChatKey(e) {
+  if (e.key === 'Enter') sendChatMessage();
+}
+function sendQuickPrompt(prompt) {
+  document.getElementById('chatInput').value = prompt;
+  sendChatMessage();
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const chatBody = document.getElementById('chatBody');
+  // Append user bubble
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-bubble user';
+  userDiv.innerText = msg;
+  chatBody.appendChild(userDiv);
+  input.value = '';
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // Typing indicator
+  const botDiv = document.createElement('div');
+  botDiv.className = 'chat-bubble bot';
+  const d = i18n[currentLanguage] || i18n.en;
+  botDiv.innerText = d.chatAnalyzing;
+  chatBody.appendChild(botDiv);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ message: msg, lang: currentLanguage })
+    });
+    if (redirectToLoginIfUnauthorized(res)) return;
+    const data = await res.json();
+    botDiv.innerText = data.reply || data.response || d.chatFallback;
+  } catch (err) {
+    botDiv.innerText = d.chatFallback;
+  }
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+// Run initial preview setup
+window.addEventListener('DOMContentLoaded', () => {
+  updateArcGaugesPreview();
+  initCharts();
+});
+</script>
+
+</body>
+</html>
