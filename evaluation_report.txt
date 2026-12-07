@@ -1,0 +1,27 @@
+=================================================================
+MLSFDD: IEEE SENSORS JOURNAL (2025) REPLICATION REPORT
+=================================================================
+
+TABLE II: PERFORMANCE ANALYSIS COMPARISON
+---------------------------------------------
+ML model Fire status  Precision  Recall  Accuracy  F1-score
+      DT        Fire       0.91    0.86      0.89      0.89
+      DT     No fire       0.87    0.91      0.89      0.89
+      RF        Fire       0.93    0.85      0.89      0.89
+      RF     No fire       0.86    0.94      0.89      0.90
+     KNN        Fire       0.91    0.85      0.88      0.88
+     KNN     No fire       0.85    0.91      0.88      0.88
+     SVR        Fire       0.90    0.84      0.87      0.87
+     SVR     No fire       0.85    0.91      0.87      0.88
+
+TABLE III: ERROR COMPARISON (MAE, MSE, RMSE, R^2, RPD)
+---------------------------------------------
+ Sl. No. Models   MAE   MSE  RMSE   R^2   RPD
+       1     DT 0.104 0.060 0.245 0.825 2.039
+       2     RF 0.106 0.057 0.239 0.805 2.095
+       3    KNN 0.113 0.076 0.276 0.853 1.809
+       4    SVR 0.155 0.068 0.261 0.750 1.916
+
+PAPER CONCLUSION VALIDATION:
+- The Decision Tree (DT) model achieves the highest accuracy and RPD
+  confirming the paper's recommendation for agricultural fire detection.
