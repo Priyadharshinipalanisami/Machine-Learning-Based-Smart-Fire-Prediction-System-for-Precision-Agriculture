@@ -1,0 +1,9 @@
+ML model,Fire status,Precision,Recall,Accuracy,F1-score
+DT,Fire,0.91,0.86,0.89,0.89
+DT,No fire,0.87,0.91,0.89,0.89
+RF,Fire,0.93,0.85,0.89,0.89
+RF,No fire,0.86,0.94,0.89,0.9
+KNN,Fire,0.91,0.85,0.88,0.88
+KNN,No fire,0.85,0.91,0.88,0.88
+SVR,Fire,0.9,0.84,0.87,0.87
+SVR,No fire,0.85,0.91,0.87,0.88
