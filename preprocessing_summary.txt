@@ -1,0 +1,16 @@
+MLSFDD DATA PREPROCESSING SUMMARY
+=============================================
+Total samples: 1895
+Features: ['flame', 'smoke', 'temperature', 'light']
+Target: fire (0 = No Fire, 1 = Fire)
+Fire class counts:
+fire
+1    961
+0    934
+
+Table I Statistics:
+Fire Parameters  Min.  Max.  Mean   SD  CV (%)
+          Flame  0.00  1.00  0.40 0.49  122.10
+          Smoke 11.73 18.25 14.72 1.57   10.66
+    Temperature 30.30 46.50 33.88 3.13    9.25
+          Light  0.00  1.00  0.55 0.50   90.02
